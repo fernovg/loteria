@@ -5,7 +5,7 @@
 
 .hero {
   max-width: 680px;
-  margin: 8px auto 24px;
+  margin: 8px auto 18px;
   text-align: center;
 
   .badge {
@@ -30,6 +30,46 @@
     margin: 0;
     color: #a3aec2;
     font-size: 0.98rem;
+  }
+}
+
+.config-panel {
+  max-width: 780px;
+  margin: 0 auto 20px;
+  background: #1b202b;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  padding: 14px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  justify-content: space-between;
+
+  .config-bloque {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .config-regla {
+    flex: 1 1 100%;
+  }
+
+  .config-titulo {
+    font-size: 0.82rem;
+    color: #a3aec2;
+    font-weight: 600;
+  }
+
+  .opciones-fila {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .regla-ayuda {
+    color: #94a3b8;
+    font-size: 0.8rem;
   }
 }
 

@@ -1,18 +1,24 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { Component, OnInit, OnDestroy, HostListener } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { IonContent, IonHeader, IonTitle, IonToolbar, IonButton, IonButtons, IonIcon } from '@ionic/angular/standalone';
-import { CartasService } from 'src/app/core/services/cartas.service';
-import { Carta, ConfigLoteria, TipoLoteria } from 'src/app/core/models/carta.model';
-import { Router } from '@angular/router';
+import {
+  IonContent,
+  IonHeader,
+  IonTitle,
+  IonToolbar,
+  IonButton,
+  IonButtons
+} from '@ionic/angular/standalone';
+import { CartasService, InfoRegla } from 'src/app/core/services/cartas.service';
+import { Carta, ConfigLoteria, ModoJuego, ReglaPartida, TipoLoteria } from 'src/app/core/models/carta.model';
 
 @Component({
   selector: 'app-loteria',
   templateUrl: './loteria.page.html',
   styleUrls: ['./loteria.page.scss'],
   standalone: true,
-  imports: [IonIcon, IonButton, IonContent, IonHeader, IonTitle, IonToolbar, CommonModule, FormsModule, IonButtons]
+  imports: [IonButton, IonContent, IonHeader, IonTitle, IonToolbar, CommonModule, FormsModule, IonButtons]
 })
 export class LoteriaPage implements OnInit, OnDestroy {
 
@@ -34,6 +40,15 @@ export class LoteriaPage implements OnInit, OnDestroy {
   private audioContext: AudioContext | null = null;
   private audio: HTMLAudioElement = new Audio();
   private audioEfecto: HTMLAudioElement | null = null;
+  private pausoAutomaticoPorValidacion = false;
+
+  modo: ModoJuego = 'automatico';
+  intervaloMs = 3000;
+  regla: ReglaPartida = 'llena';
+  infoRegla?: InfoRegla;
+
+  validacionAbierta = false;
+  filtroValidacion = '';
 
   constructor(
     private route: ActivatedRoute,
@@ -42,6 +57,8 @@ export class LoteriaPage implements OnInit, OnDestroy {
   ) {}
 
   async ngOnInit() {
+    this.aplicarAjustes();
+
     const param = this.route.snapshot.paramMap.get('tipo') as TipoLoteria | null;
     this.tipoLoteria = param === 'navidena' ? 'navidena' : 'dia-de-muertos';
 
@@ -56,11 +73,36 @@ export class LoteriaPage implements OnInit, OnDestroy {
     this.resetear();
   }
 
+  ionViewWillEnter() {
+    this.aplicarAjustes();
+  }
+
   ngOnDestroy() {
     this.partidaId++;
     this.iniciando = false;
     this.limpiarIntervalo();
     this.detenerAudios();
+  }
+
+  private aplicarAjustes() {
+    const queryModo = this.route.snapshot.queryParamMap.get('modo');
+    const queryIntervalo = Number(this.route.snapshot.queryParamMap.get('intervalo'));
+    const queryRegla = this.route.snapshot.queryParamMap.get('regla') as ReglaPartida | null;
+    const ajustes = this.cartasService.getAjustes();
+
+    if (queryModo === 'manual' || queryModo === 'automatico') {
+      this.modo = queryModo;
+    } else {
+      this.modo = ajustes.modo === 'manual' ? 'manual' : 'automatico';
+    }
+
+    const msBase = Number.isFinite(queryIntervalo) && queryIntervalo > 0 ? queryIntervalo : ajustes.intervaloMs;
+    this.intervaloMs = Math.min(5000, Math.max(2500, msBase));
+
+    const reglasValidas: ReglaPartida[] = ['llena', 'cuatro-esquinas', 'centro'];
+    const reglaElegida = queryRegla && reglasValidas.includes(queryRegla) ? queryRegla : ajustes.regla;
+    this.regla = reglaElegida;
+    this.infoRegla = this.cartasService.getInfoRegla(reglaElegida);
   }
 
   private limpiarIntervalo() {
@@ -94,6 +136,7 @@ export class LoteriaPage implements OnInit, OnDestroy {
     this.jugando = false;
     this.pausado = false;
     this.iniciando = false;
+    this.pausoAutomaticoPorValidacion = false;
   }
 
   desbloquearAudio() {
@@ -138,7 +181,10 @@ export class LoteriaPage implements OnInit, OnDestroy {
     // Reanudar si estaba pausado
     if (this.jugando && this.pausado) {
       this.pausado = false;
-      this.reanudarIntervalo();
+      this.pausoAutomaticoPorValidacion = false;
+      if (this.modo === 'automatico') {
+        this.reanudarIntervalo();
+      }
       return;
     }
 
@@ -159,24 +205,30 @@ export class LoteriaPage implements OnInit, OnDestroy {
 
     this.iniciando = false;
 
-    // Si el usuario detuvo o cambió de vista mientras sonaba la bienvenida, no arrancar
     if (idActual !== this.partidaId || !this.jugando) {
       return;
     }
 
     this.mostrarCarta();
-    if (this.jugando && !this.pausado) {
+
+    if (this.modo === 'automatico' && this.jugando && !this.pausado) {
       this.reanudarIntervalo();
+    } else {
+      this.limpiarIntervalo();
     }
   }
 
   reanudarIntervalo() {
     this.limpiarIntervalo();
+    if (this.modo !== 'automatico') {
+      return;
+    }
+
     this.intervalo = setInterval(() => {
-      if (this.jugando && !this.pausado) {
+      if (this.modo === 'automatico' && this.jugando && !this.pausado) {
         this.mostrarCarta();
       }
-    }, 2500);
+    }, this.intervaloMs);
   }
 
   mostrarCarta() {
@@ -229,6 +281,7 @@ export class LoteriaPage implements OnInit, OnDestroy {
     this.limpiarIntervalo();
     this.jugando = false;
     this.pausado = false;
+    this.pausoAutomaticoPorValidacion = false;
     this.juegoTerminado = true;
     this.detenerAudios();
 
@@ -253,6 +306,8 @@ export class LoteriaPage implements OnInit, OnDestroy {
       const finalizar = () => {
         if (!resuelto) {
           resuelto = true;
+          clearInterval(watcher);
+          clearTimeout(limiteSeguridad);
           resolve();
         }
       };
@@ -267,27 +322,106 @@ export class LoteriaPage implements OnInit, OnDestroy {
         finalizar();
       });
 
-      // Si el usuario cancela o sale mientras suena, resolver para no colgar la promesa
+      const limiteSeguridad = setTimeout(finalizar, 8000);
+
       const watcher = setInterval(() => {
         if (idActual !== this.partidaId || !this.jugando) {
-          clearInterval(watcher);
           audioBienvenida.pause();
           finalizar();
         }
       }, 100);
-
-      audioBienvenida.addEventListener('ended', () => clearInterval(watcher), { once: true });
-      audioBienvenida.addEventListener('error', () => clearInterval(watcher), { once: true });
     });
   }
 
-volverABienvenida() {
-  this.partidaId++;
-  this.iniciando = false;
-  this.juegoTerminado = false;
-  this.resetear();
-  this.detenerAudios();
-  this.router.navigate(['/bienvenida']);
-}
+  volverABienvenida() {
+    this.partidaId++;
+    this.iniciando = false;
+    this.juegoTerminado = false;
+    this.resetear();
+    this.detenerAudios();
+    this.router.navigate(['/bienvenida']);
+  }
 
+  repetirCarta() {
+    if (!this.cartaActual || this.juegoTerminado) {
+      return;
+    }
+    this.reproducirAudio(this.cartaActual.audio);
+  }
+
+  siguienteCartaManual() {
+    if (!this.cartas.length || this.juegoTerminado || this.iniciando) {
+      return;
+    }
+
+    this.limpiarIntervalo();
+
+    if (!this.jugando) {
+      this.desbloquearAudio();
+      this.resetear();
+      this.juegoTerminado = false;
+      this.jugando = true;
+      this.pausado = false;
+    }
+
+    this.mostrarCarta();
+  }
+
+  abrirValidacion() {
+    this.filtroValidacion = '';
+    this.validacionAbierta = true;
+
+    if (this.modo === 'automatico' && this.jugando && !this.pausado) {
+      this.pausoAutomaticoPorValidacion = true;
+      this.pausarJuego();
+    }
+  }
+
+  cerrarValidacion() {
+    this.validacionAbierta = false;
+
+    if (this.pausoAutomaticoPorValidacion && this.jugando && this.pausado) {
+      this.pausoAutomaticoPorValidacion = false;
+      this.pausado = false;
+      if (this.modo === 'automatico') {
+        this.reanudarIntervalo();
+      }
+    }
+  }
+
+  get resultadosValidacion() {
+    const termino = this.filtroValidacion.trim().toLowerCase();
+    const base = termino
+      ? this.cartasBase.filter(c => c.nombre.toLowerCase().includes(termino))
+      : this.cartasBase;
+
+    return base.map(carta => {
+      const idxHistorial = this.cartasCantadas.findIndex(c => c.id === carta.id);
+      return {
+        carta,
+        cantada: idxHistorial !== -1,
+        ordenReciente: idxHistorial !== -1 ? idxHistorial + 1 : null
+      };
+    });
+  }
+
+  @HostListener('window:keydown', ['$event'])
+  manejarTeclado(event: KeyboardEvent) {
+    if (this.validacionAbierta && event.code === 'Escape') {
+      this.cerrarValidacion();
+      return;
+    }
+
+    if (this.modo !== 'manual' || this.juegoTerminado || this.iniciando || this.validacionAbierta) {
+      return;
+    }
+
+    if (event.code === 'ArrowRight' || event.code === 'Space') {
+      const tag = (event.target as HTMLElement)?.tagName;
+      if (tag !== 'BUTTON' && tag !== 'ION-BUTTON' && tag !== 'INPUT') {
+        event.preventDefault();
+        this.siguienteCartaManual();
+      }
+    }
+  }
 }

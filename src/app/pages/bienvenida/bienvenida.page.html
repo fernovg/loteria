@@ -6,11 +6,66 @@
 
 <ion-content class="bienvenida-content ion-padding">
   <div class="hero">
-    <span class="badge">Elige tu edición</span>
+    <span class="badge">Configuración previa</span>
     <h1>¿Qué lotería jugamos hoy?</h1>
-    <p>Selecciona la baraja de temporada para comenzar a cantar las cartas.</p>
+    <p>Ajusta el modo, la regla y el ritmo entre cartas antes de empezar.</p>
   </div>
 
+  <!-- Panel de configuración previa -->
+  <section class="config-panel">
+    <div class="config-bloque">
+      <span class="config-titulo">Modo de juego</span>
+      <div class="opciones-fila">
+        <ion-button
+          size="small"
+          [fill]="modo === 'automatico' ? 'solid' : 'outline'"
+          (click)="seleccionarModo('automatico')"
+        >
+          ▶ Automático
+        </ion-button>
+        <ion-button
+          size="small"
+          [fill]="modo === 'manual' ? 'solid' : 'outline'"
+          (click)="seleccionarModo('manual')"
+        >
+          ✋ Manual
+        </ion-button>
+      </div>
+    </div>
+
+    <div class="config-bloque" *ngIf="modo === 'automatico'">
+      <span class="config-titulo">Intervalo entre cartas (2.5s – 5s)</span>
+      <div class="opciones-fila">
+        <ion-button
+          *ngFor="let item of intervalos"
+          size="small"
+          [fill]="intervaloMs === item.ms ? 'solid' : 'outline'"
+          (click)="seleccionarIntervalo(item.ms)"
+        >
+          {{ item.label }}
+        </ion-button>
+      </div>
+    </div>
+
+    <div class="config-bloque config-regla">
+      <span class="config-titulo">Regla de la partida</span>
+      <div class="opciones-fila">
+        <ion-button
+          *ngFor="let item of reglas"
+          size="small"
+          [fill]="regla === item.id ? 'solid' : 'outline'"
+          (click)="seleccionarRegla(item.id)"
+        >
+          {{ item.nombre }}
+        </ion-button>
+      </div>
+      <small class="regla-ayuda">
+        {{ getDescripcionReglaActiva() }}
+      </small>
+    </div>
+  </section>
+
+  <!-- Selección de baraja -->
   <div class="opciones-grid">
     <ion-card class="opcion-card muertos" button (click)="seleccionarLoteria('dia-de-muertos')">
       <ion-card-header>

@@ -3,48 +3,64 @@
   --color: #f3f5f8;
 }
 
-.tablero-wrapper {
-  max-width: 900px;
-  margin: 0 auto;
-}
-
-.estado-barra {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background: #1b202b;
-  padding: 10px 16px;
-  border-radius: 12px;
-  margin-bottom: 18px;
-  font-size: 0.92rem;
-  color: #cbd5e1;
-
-  .estado-pill {
-    padding: 3px 10px;
-    border-radius: 999px;
-    font-size: 0.78rem;
-    font-weight: 600;
-    background: rgba(34, 197, 94, 0.18);
-    color: #86efac;
-
-    &.pausado {
-      background: rgba(245, 158, 11, 0.2);
-      color: #fcd34d;
-    }
+.loteria-content.dia-de-muertos {
+  .carta-destacada {
+    border-color: rgba(245, 158, 11, 0.35);
   }
 }
 
+.loteria-content.navidena {
+  .carta-destacada {
+    border-color: rgba(34, 197, 94, 0.35);
+  }
+}
+
+.tablero-wrapper {
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.regla-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: #1b202b;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  padding: 10px 14px;
+  margin-bottom: 16px;
+
+  .regla-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .regla-etiqueta {
+    font-size: 0.9rem;
+    color: #f1f5f9;
+  }
+
+  .regla-desc {
+    font-size: 0.78rem;
+    color: #94a3b8;
+  }
+}
+
+/* --- CARTA PRINCIPAL (MÓVIL / ESCRITORIO) --- */
 .carta-destacada {
   background: #1b202b;
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 20px;
-  padding: 20px;
+  padding: 18px;
   text-align: center;
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32);
   margin-bottom: 18px;
 
   .marco-imagen {
-    width: min(260px, 70vw);
+    width: clamp(175px, 52vw, 240px);
     aspect-ratio: 3 / 4;
     margin: 0 auto 14px;
     border-radius: 14px;
@@ -62,9 +78,17 @@
 
   .nombre-carta {
     margin: 0;
-    font-size: 1.5rem;
+    font-size: clamp(1.25rem, 2.5vw, 1.75rem);
     font-weight: 700;
     color: #ffffff;
+  }
+
+  @media (min-width: 768px) {
+    padding: 24px;
+
+    .marco-imagen {
+      width: clamp(230px, 26vw, 310px);
+    }
   }
 }
 
@@ -86,12 +110,13 @@
   }
 }
 
+/* --- CONTROLES --- */
 .controles {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 10px;
-  margin-bottom: 24px;
+  margin-bottom: 16px;
 
   ion-button {
     --border-radius: 10px;
@@ -99,6 +124,16 @@
   }
 }
 
+.controles-extra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+/* --- HISTORIAL Y PROGRESO --- */
 .historial-section {
   .titulo-lista {
     font-size: 1.05rem;
@@ -108,17 +143,48 @@
   }
 }
 
+.estado-barra {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #1b202b;
+  padding: 10px 16px;
+  border-radius: 12px;
+  margin-bottom: 14px;
+  font-size: 0.92rem;
+  color: #cbd5e1;
+
+  .estado-pill {
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    background: rgba(34, 197, 94, 0.18);
+    color: #86efac;
+
+    &.pausado {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fcd34d;
+    }
+  }
+}
+
 .grid-cartas {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+
+  @media (min-width: 768px) {
+    grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+    gap: 14px;
+  }
 }
 
 .carta-mini {
   background: #1b202b;
   border: 1px solid rgba(255, 255, 255, 0.07);
   border-radius: 12px;
-  padding: 8px;
+  padding: 7px;
   text-align: center;
 
   &.reciente {
@@ -137,9 +203,13 @@
 
   p {
     margin: 0;
-    font-size: 0.78rem;
+    font-size: 0.75rem;
     line-height: 1.25;
     color: #e2e8f0;
+
+    @media (min-width: 768px) {
+      font-size: 0.84rem;
+    }
   }
 }
 
@@ -148,4 +218,118 @@
   text-align: center;
   color: #64748b;
   font-size: 0.8rem;
+}
+
+/* --- MODAL DE VALIDACIÓN --- */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 9999;
+}
+
+.modal-validacion {
+  width: 100%;
+  max-width: 520px;
+  max-height: 82vh;
+  background: #1b202b;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 18px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: #f3f5f8;
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    h3 {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+  }
+
+  .modal-sub {
+    margin: 0;
+    font-size: 0.84rem;
+    color: #94a3b8;
+  }
+
+  .input-buscar {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: #12151c;
+    color: #ffffff;
+    font-size: 0.92rem;
+    outline: none;
+
+    &:focus {
+      border-color: #3b82f6;
+    }
+  }
+
+  .lista-validacion {
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-right: 4px;
+  }
+
+  .fila-validacion {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: #12151c;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+
+    &.cantada {
+      border-color: rgba(34, 197, 94, 0.4);
+    }
+
+    .fila-izq {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+
+      img {
+        width: 34px;
+        height: 44px;
+        object-fit: cover;
+        border-radius: 6px;
+      }
+
+      span {
+        font-size: 0.88rem;
+        font-weight: 500;
+      }
+    }
+
+    .badge-estado {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.18);
+      color: #86efac;
+      white-space: nowrap;
+
+      &.pendiente {
+        background: rgba(148, 163, 184, 0.16);
+        color: #cbd5e1;
+      }
+    }
+  }
 }

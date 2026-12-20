@@ -12,13 +12,19 @@
 <ion-content class="loteria-content ion-padding" [ngClass]="tipoLoteria" *ngIf="cartas.length">
   <div class="tablero-wrapper">
 
-    <!-- Estado de progreso y carta activa -->
-    <div class="estado-barra">
-      <span>Cartas cantadas: <strong>{{ cartasCantadas.length }}</strong> / {{ cartas.length }}</span>
-      <span class="estado-pill" *ngIf="jugando && !pausado">En juego</span>
-      <span class="estado-pill pausado" *ngIf="pausado">Pausado</span>
+    <!-- Regla activa y acceso rápido a validación -->
+    <div class="regla-banner">
+      <div class="regla-info">
+        <span class="regla-etiqueta">Regla: <strong>{{ infoRegla?.nombre || 'Lotería llena' }}</strong></span>
+        <small class="regla-desc">{{ infoRegla?.descripcion }}</small>
+      </div>
+
+      <ion-button fill="outline" size="small" (click)="abrirValidacion()">
+        🔍 Validar carta
+      </ion-button>
     </div>
 
+    <!-- Carta activa -->
     @if (cartaActual && !juegoTerminado) {
       <div class="carta-destacada">
         <div class="marco-imagen">
@@ -69,11 +75,37 @@
       </ion-button>
     </div>
 
-    <!-- Historial de cartas cantadas -->
+    <!-- Controles extra: repetir carta y avance manual cuando aplique -->
+    <div class="controles-extra" *ngIf="!juegoTerminado">
+      <ion-button
+        fill="outline"
+        size="small"
+        (click)="repetirCarta()"
+        [disabled]="!cartaActual"
+      >
+        🔁 Repetir carta
+      </ion-button>
+
+      <ion-button
+        *ngIf="modo === 'manual'"
+        fill="outline"
+        size="small"
+        (click)="siguienteCartaManual()"
+        [disabled]="iniciando"
+      >
+        ⏭ Siguiente carta
+      </ion-button>
+    </div>
+
+    <!-- Historial de cartas cantadas + barra de progreso -->
     <section class="historial-section" *ngIf="cartasCantadas.length">
-      <h3 class="titulo-lista">
-        Cartas ya cantadas ({{ cartasCantadas.length }})
-      </h3>
+      <h3 class="titulo-lista">Cartas ya cantadas</h3>
+
+      <div class="estado-barra">
+        <span>Progreso: <strong>{{ cartasCantadas.length }}</strong> / {{ cartas.length }}</span>
+        <span class="estado-pill" *ngIf="jugando && !pausado">En juego</span>
+        <span class="estado-pill pausado" *ngIf="pausado">Pausado</span>
+      </div>
 
       <div class="grid-cartas">
         <div *ngFor="let carta of cartasCantadas; let i = index" class="carta-mini" [class.reciente]="i === 0">
@@ -84,7 +116,48 @@
     </section>
 
     <footer class="pie-version">
-      <p>versión 1.3</p>
+      <p>versión 1.4</p>
     </footer>
+  </div>
+
+  <!-- Modal rápido para validar cartas cantadas -->
+  <div class="modal-backdrop" *ngIf="validacionAbierta" (click)="cerrarValidacion()">
+    <div class="modal-validacion" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>Validar cartas cantadas</h3>
+        <ion-button fill="clear" size="small" (click)="cerrarValidacion()">✕</ion-button>
+      </div>
+
+      <p class="modal-sub">
+        Cantadas: <strong>{{ cartasCantadas.length }}</strong> / {{ cartasBase.length }} · Regla: <strong>{{ infoRegla?.nombre }}</strong>
+      </p>
+
+      <input
+        type="text"
+        class="input-buscar"
+        placeholder="Escribe el nombre de una carta (ej. La bota, Santa)..."
+        [(ngModel)]="filtroValidacion"
+      />
+
+      <div class="lista-validacion">
+        <div
+          *ngFor="let item of resultadosValidacion"
+          class="fila-validacion"
+          [class.cantada]="item.cantada"
+          [class.pendiente]="!item.cantada"
+        >
+          <div class="fila-izq">
+            <img [src]="item.carta.imagen" [alt]="item.carta.nombre" />
+            <span>{{ item.carta.nombre }}</span>
+          </div>
+          <span class="badge-estado" *ngIf="item.cantada">
+            ✓ Ya salió (#{{ item.ordenReciente }})
+          </span>
+          <span class="badge-estado pendiente" *ngIf="!item.cantada">
+            No ha salido
+          </span>
+        </div>
+      </div>
+    </div>
   </div>
 </ion-content>
