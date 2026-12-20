@@ -6,68 +6,14 @@
 
 <ion-content class="bienvenida-content ion-padding">
   <div class="hero">
-    <span class="badge">Configuración previa</span>
+    <span class="badge">Elige tu baraja</span>
     <h1>¿Qué lotería jugamos hoy?</h1>
-    <p>Ajusta el modo, la regla y el ritmo entre cartas antes de empezar.</p>
+    <p>Selecciona una lotería para configurar el modo, el ritmo y la regla antes de jugar.</p>
   </div>
 
-  <!-- Panel de configuración previa -->
-  <section class="config-panel">
-    <div class="config-bloque">
-      <span class="config-titulo">Modo de juego</span>
-      <div class="opciones-fila">
-        <ion-button
-          size="small"
-          [fill]="modo === 'automatico' ? 'solid' : 'outline'"
-          (click)="seleccionarModo('automatico')"
-        >
-          ▶ Automático
-        </ion-button>
-        <ion-button
-          size="small"
-          [fill]="modo === 'manual' ? 'solid' : 'outline'"
-          (click)="seleccionarModo('manual')"
-        >
-          ✋ Manual
-        </ion-button>
-      </div>
-    </div>
-
-    <div class="config-bloque" *ngIf="modo === 'automatico'">
-      <span class="config-titulo">Intervalo entre cartas (2.5s – 5s)</span>
-      <div class="opciones-fila">
-        <ion-button
-          *ngFor="let item of intervalos"
-          size="small"
-          [fill]="intervaloMs === item.ms ? 'solid' : 'outline'"
-          (click)="seleccionarIntervalo(item.ms)"
-        >
-          {{ item.label }}
-        </ion-button>
-      </div>
-    </div>
-
-    <div class="config-bloque config-regla">
-      <span class="config-titulo">Regla de la partida</span>
-      <div class="opciones-fila">
-        <ion-button
-          *ngFor="let item of reglas"
-          size="small"
-          [fill]="regla === item.id ? 'solid' : 'outline'"
-          (click)="seleccionarRegla(item.id)"
-        >
-          {{ item.nombre }}
-        </ion-button>
-      </div>
-      <small class="regla-ayuda">
-        {{ getDescripcionReglaActiva() }}
-      </small>
-    </div>
-  </section>
-
-  <!-- Selección de baraja -->
+  <!-- Selección de baraja arriba como protagonista -->
   <div class="opciones-grid">
-    <ion-card class="opcion-card muertos" button (click)="seleccionarLoteria('dia-de-muertos')">
+    <ion-card class="opcion-card muertos" button (click)="prepararLoteria('dia-de-muertos')">
       <ion-card-header>
         <div class="icono-tematico">🕯️</div>
         <ion-card-title>Lotería Día de Muertos</ion-card-title>
@@ -75,12 +21,12 @@
       </ion-card-header>
       <ion-card-content>
         <ion-button expand="block" class="btn-muertos">
-          Jugar Día de Muertos
+          Configurar y jugar
         </ion-button>
       </ion-card-content>
     </ion-card>
 
-    <ion-card class="opcion-card navidad" button (click)="seleccionarLoteria('navidena')">
+    <ion-card class="opcion-card navidad" button (click)="prepararLoteria('navidena')">
       <ion-card-header>
         <div class="icono-tematico">🎄</div>
         <ion-card-title>Lotería Navideña</ion-card-title>
@@ -88,9 +34,107 @@
       </ion-card-header>
       <ion-card-content>
         <ion-button expand="block" class="btn-navidad">
-          Jugar Lotería Navideña
+          Configurar y jugar
         </ion-button>
       </ion-card-content>
     </ion-card>
+  </div>
+
+  <!-- Resumen discreto abajo con acceso directo a ajustes -->
+  <section class="resumen-ajustes">
+    <div class="resumen-texto">
+      <span>
+        Ajustes actuales:
+        <strong>{{ modo === 'automatico' ? 'Automático (' + (intervaloMs / 1000) + 's)' : 'Manual' }}</strong>
+        · <strong>{{ getNombreReglaActiva() }}</strong>
+      </span>
+    </div>
+    <ion-button fill="outline" size="small" (click)="abrirModalAjustes()">
+      ⚙ Ajustes
+    </ion-button>
+  </section>
+
+  <!-- Modal al seleccionar una lotería (o al abrir Ajustes) -->
+  <div class="modal-backdrop" *ngIf="modalConfigAbierto" (click)="cerrarModal()">
+    <div class="modal-config" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div>
+          <span class="modal-tag">
+            {{ loteriaPendiente === 'navidena' ? '🎄 Lotería Navideña' : loteriaPendiente === 'dia-de-muertos' ? '🕯️ Día de Muertos' : '⚙ Configuración' }}
+          </span>
+          <h3>Ajustes de la partida</h3>
+        </div>
+        <ion-button fill="clear" size="small" (click)="cerrarModal()">✕</ion-button>
+      </div>
+
+      <div class="config-bloque">
+        <span class="config-titulo">Modo de juego</span>
+        <div class="opciones-fila">
+          <ion-button
+            size="small"
+            [fill]="modo === 'automatico' ? 'solid' : 'outline'"
+            (click)="seleccionarModo('automatico')"
+          >
+            ▶ Automático
+          </ion-button>
+          <ion-button
+            size="small"
+            [fill]="modo === 'manual' ? 'solid' : 'outline'"
+            (click)="seleccionarModo('manual')"
+          >
+            ✋ Manual
+          </ion-button>
+        </div>
+      </div>
+
+      <div class="config-bloque" *ngIf="modo === 'automatico'">
+        <span class="config-titulo">Intervalo entre cartas (2.5s – 5s)</span>
+        <div class="opciones-fila">
+          <ion-button
+            *ngFor="let item of intervalos"
+            size="small"
+            [fill]="intervaloMs === item.ms ? 'solid' : 'outline'"
+            (click)="seleccionarIntervalo(item.ms)"
+          >
+            {{ item.label }}
+          </ion-button>
+        </div>
+      </div>
+
+      <div class="config-bloque">
+        <span class="config-titulo">Regla de la partida</span>
+        <div class="opciones-fila">
+          <ion-button
+            *ngFor="let item of reglas"
+            size="small"
+            [fill]="regla === item.id ? 'solid' : 'outline'"
+            (click)="seleccionarRegla(item.id)"
+          >
+            {{ item.nombre }}
+          </ion-button>
+        </div>
+        <small class="regla-ayuda">
+          {{ getDescripcionReglaActiva() }}
+        </small>
+      </div>
+
+      <div class="modal-acciones">
+        <ion-button
+          *ngIf="loteriaPendiente"
+          expand="block"
+          color="success"
+          (click)="confirmarYEntrar()"
+        >
+          ▶ Comenzar {{ loteriaPendiente === 'navidena' ? 'Lotería Navideña' : 'Día de Muertos' }}
+        </ion-button>
+        <ion-button
+          *ngIf="!loteriaPendiente"
+          expand="block"
+          (click)="cerrarModal()"
+        >
+          Guardar ajustes
+        </ion-button>
+      </div>
+    </div>
   </div>
 </ion-content>

@@ -99,7 +99,14 @@ export class LoteriaPage implements OnInit, OnDestroy {
     const msBase = Number.isFinite(queryIntervalo) && queryIntervalo > 0 ? queryIntervalo : ajustes.intervaloMs;
     this.intervaloMs = Math.min(5000, Math.max(2500, msBase));
 
-    const reglasValidas: ReglaPartida[] = ['llena', 'cuatro-esquinas', 'centro'];
+    const reglasValidas: ReglaPartida[] = [
+      'llena',
+      'cuatro-esquinas',
+      'centro',
+      'diagonal',
+      'vertical-horizontal',
+      'x'
+    ];
     const reglaElegida = queryRegla && reglasValidas.includes(queryRegla) ? queryRegla : ajustes.regla;
     this.regla = reglaElegida;
     this.infoRegla = this.cartasService.getInfoRegla(reglaElegida);
@@ -424,4 +431,31 @@ export class LoteriaPage implements OnInit, OnDestroy {
       }
     }
   }
+
+    // Índices de un cartón de 4x4 (0 a 15) para la mini guía visual de la regla
+  readonly patronIndices: number[] = Array.from({ length: 16 }, (_, idx) => idx);
+
+  esCasillaActivaRegla(indice: number): boolean {
+    const fila = Math.floor(indice / 4);
+    const col = indice % 4;
+
+    switch (this.regla) {
+      case 'llena':
+        return true;
+      case 'cuatro-esquinas':
+        return (fila === 0 || fila === 3) && (col === 0 || col === 3);
+      case 'centro':
+        return (fila === 1 || fila === 2) && (col === 1 || col === 2);
+      case 'diagonal':
+        return fila === col;
+      case 'vertical-horizontal':
+        // Muestra una fila horizontal y una columna vertical de ejemplo
+        return fila === 1 || col === 2;
+      case 'x':
+        return fila === col || fila + col === 3;
+      default:
+        return true;
+    }
+  }
+
 }

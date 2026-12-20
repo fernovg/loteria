@@ -12,11 +12,21 @@
 <ion-content class="loteria-content ion-padding" [ngClass]="tipoLoteria" *ngIf="cartas.length">
   <div class="tablero-wrapper">
 
-    <!-- Regla activa y acceso rápido a validación -->
+    <!-- Regla activa, mini guía visual y acceso rápido a validación -->
     <div class="regla-banner">
-      <div class="regla-info">
-        <span class="regla-etiqueta">Regla: <strong>{{ infoRegla?.nombre || 'Lotería llena' }}</strong></span>
-        <small class="regla-desc">{{ infoRegla?.descripcion }}</small>
+      <div class="regla-izquierda">
+        <div class="mini-patron" [attr.aria-label]="'Patrón ' + (infoRegla?.nombre || 'Regla')">
+          <span
+            *ngFor="let idx of patronIndices"
+            class="celda-patron"
+            [class.activa]="esCasillaActivaRegla(idx)"
+          ></span>
+        </div>
+
+        <div class="regla-info">
+          <span class="regla-etiqueta">Regla: <strong>{{ infoRegla?.nombre || 'Lotería llena' }}</strong></span>
+          <small class="regla-desc">{{ infoRegla?.descripcion }}</small>
+        </div>
       </div>
 
       <ion-button fill="outline" size="small" (click)="abrirValidacion()">
@@ -24,99 +34,123 @@
       </ion-button>
     </div>
 
-    <!-- Carta activa -->
-    @if (cartaActual && !juegoTerminado) {
-      <div class="carta-destacada">
-        <div class="marco-imagen">
-          <img [src]="cartaActual.imagen" [alt]="cartaActual.nombre" />
+    <!-- Layout principal: 60% carta actual + controles | 40% historial en PC y TV -->
+    <div class="escenario-principal">
+
+      <!-- Columna izquierda (~60%): Carta activa y controles -->
+      <div class="zona-juego">
+        @if (cartaActual && !juegoTerminado) {
+          <div class="carta-destacada">
+            <div class="marco-imagen">
+              <img [src]="cartaActual.imagen" [alt]="cartaActual.nombre" />
+            </div>
+            <h2 class="nombre-carta">{{ cartaActual.nombre }}</h2>
+          </div>
+        } @else if (!juegoTerminado) {
+          <div class="carta-placeholder">
+            <p>Presiona <strong>Iniciar</strong> para comenzar a cantar las cartas.</p>
+          </div>
+        }
+
+        <!-- Mensaje final cuando se terminan todas las cartas -->
+        <div *ngIf="juegoTerminado" class="mensaje-final">
+          <h2>🎉 ¡Lotería completada! 🎉</h2>
+          <p>Se han cantado todas las {{ cartas.length }} cartas de esta partida.</p>
+
+          <ion-button expand="block" color="success" (click)="reiniciarJuego()">
+            🔄 Reiniciar juego
+          </ion-button>
         </div>
-        <h2 class="nombre-carta">{{ cartaActual.nombre }}</h2>
-      </div>
-    } @else if (!juegoTerminado) {
-      <div class="carta-placeholder">
-        <p>Presiona <strong>Iniciar</strong> para comenzar a cantar las cartas.</p>
-      </div>
-    }
 
-    <!-- Mensaje final cuando se terminan todas las cartas -->
-    <div *ngIf="juegoTerminado" class="mensaje-final">
-      <h2>🎉 ¡Lotería completada! 🎉</h2>
-      <p>Se han cantado todas las {{ cartas.length }} cartas de esta partida.</p>
+        <!-- Controles principales -->
+        <div class="controles" *ngIf="!juegoTerminado">
+          <ion-button
+            color="success"
+            size="small"
+            (click)="iniciarJuego()"
+            [disabled]="iniciando || (jugando && !pausado)"
+          >
+            {{ pausado ? '▶ Reanudar' : '▶ Iniciar' }}
+          </ion-button>
 
-      <ion-button expand="block" color="success" (click)="reiniciarJuego()">
-        🔄 Reiniciar juego
-      </ion-button>
-    </div>
+          <ion-button
+            color="warning"
+            size="small"
+            (click)="pausarJuego()"
+            [disabled]="!jugando || pausado"
+          >
+            ⏸ Pausar
+          </ion-button>
 
-    <!-- Controles principales -->
-    <div class="controles" *ngIf="!juegoTerminado">
-      <ion-button
-        color="success"
-        (click)="iniciarJuego()"
-        [disabled]="iniciando || (jugando && !pausado)"
-      >
-        {{ pausado ? '▶ Reanudar' : '▶ Iniciar' }}
-      </ion-button>
+          <ion-button
+            color="danger"
+            size="small"
+            (click)="terminarJuego()"
+            [disabled]="!jugando && !pausado"
+          >
+            ⏹ Detener
+          </ion-button>
+        </div>
 
-      <ion-button
-        color="warning"
-        (click)="pausarJuego()"
-        [disabled]="!jugando || pausado"
-      >
-        ⏸ Pausar
-      </ion-button>
+        <!-- Controles extra: repetir carta y avance manual cuando aplique -->
+        <div class="controles-extra" *ngIf="!juegoTerminado">
+          <ion-button
+            fill="outline"
+            size="small"
+            (click)="repetirCarta()"
+            [disabled]="!cartaActual"
+          >
+            🔁 Repetir carta
+          </ion-button>
 
-      <ion-button
-        color="danger"
-        (click)="terminarJuego()"
-        [disabled]="!jugando && !pausado"
-      >
-        ⏹ Detener
-      </ion-button>
-    </div>
-
-    <!-- Controles extra: repetir carta y avance manual cuando aplique -->
-    <div class="controles-extra" *ngIf="!juegoTerminado">
-      <ion-button
-        fill="outline"
-        size="small"
-        (click)="repetirCarta()"
-        [disabled]="!cartaActual"
-      >
-        🔁 Repetir carta
-      </ion-button>
-
-      <ion-button
-        *ngIf="modo === 'manual'"
-        fill="outline"
-        size="small"
-        (click)="siguienteCartaManual()"
-        [disabled]="iniciando"
-      >
-        ⏭ Siguiente carta
-      </ion-button>
-    </div>
-
-    <!-- Historial de cartas cantadas + barra de progreso -->
-    <section class="historial-section" *ngIf="cartasCantadas.length">
-      <h3 class="titulo-lista">Cartas ya cantadas</h3>
-
-      <div class="estado-barra">
-        <span>Progreso: <strong>{{ cartasCantadas.length }}</strong> / {{ cartas.length }}</span>
-        <span class="estado-pill" *ngIf="jugando && !pausado">En juego</span>
-        <span class="estado-pill pausado" *ngIf="pausado">Pausado</span>
-      </div>
-
-      <div class="grid-cartas">
-        <div *ngFor="let carta of cartasCantadas; let i = index" class="carta-mini" [class.reciente]="i === 0">
-          <img [src]="carta.imagen" [alt]="carta.nombre" />
-          <p>{{ carta.nombre }}</p>
+          <ion-button
+            *ngIf="modo === 'manual'"
+            fill="outline"
+            size="small"
+            (click)="siguienteCartaManual()"
+            [disabled]="iniciando"
+          >
+            ⏭ Siguiente carta
+          </ion-button>
         </div>
       </div>
-    </section>
+
+      <!-- Columna derecha (~40%): Historial de cartas cantadas -->
+      <section class="historial-section" *ngIf="cartasCantadas.length">
+        <div class="historial-header">
+          <h3 class="titulo-lista">Cartas ya cantadas</h3>
+          <div class="estado-barra">
+            <span>Progreso: <strong>{{ cartasCantadas.length }}</strong> / {{ cartas.length }}</span>
+            <span class="estado-pill" *ngIf="jugando && !pausado">En juego</span>
+            <span class="estado-pill pausado" *ngIf="pausado">Pausado</span>
+          </div>
+        </div>
+
+        <!-- Franja rápida de últimas cartas -->
+        <div class="ultimas-franja" *ngIf="cartasCantadas.length > 1">
+          <span class="ultimas-label">Recientes:</span>
+          <div class="ultimas-lista">
+            <span
+              *ngFor="let c of cartasCantadas.slice(1, 6)"
+              class="chip-reciente"
+            >
+              {{ c.nombre }}
+            </span>
+          </div>
+        </div>
+
+        <div class="grid-cartas">
+          <div *ngFor="let carta of cartasCantadas; let i = index" class="carta-mini" [class.reciente]="i === 0">
+            <img [src]="carta.imagen" [alt]="carta.nombre" />
+            <p>{{ carta.nombre }}</p>
+          </div>
+        </div>
+      </section>
+
+    </div>
 
     <footer class="pie-version">
-      <p>versión 1.4</p>
+      <p>versión 1.4 · prueba PC/TV 60/40</p>
     </footer>
   </div>
 

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import {
@@ -41,6 +41,9 @@ export class BienvenidaPage {
   regla: ReglaPartida = 'llena';
   reglas: InfoRegla[] = [];
 
+  modalConfigAbierto = false;
+  loteriaPendiente: TipoLoteria | null = null;
+
   readonly intervalos = [
     { label: '2.5s', ms: 2500 },
     { label: '3s', ms: 3000 },
@@ -59,6 +62,22 @@ export class BienvenidaPage {
     this.regla = actuales.regla;
   }
 
+  prepararLoteria(tipo: TipoLoteria) {
+    this.loteriaPendiente = tipo;
+    this.modalConfigAbierto = true;
+  }
+
+  abrirModalAjustes() {
+    this.loteriaPendiente = null;
+    this.modalConfigAbierto = true;
+  }
+
+  cerrarModal() {
+    this.guardarAjustes();
+    this.modalConfigAbierto = false;
+    this.loteriaPendiente = null;
+  }
+
   seleccionarModo(modo: ModoJuego) {
     this.modo = modo;
     this.guardarAjustes();
@@ -74,6 +93,10 @@ export class BienvenidaPage {
     this.guardarAjustes();
   }
 
+  getNombreReglaActiva(): string {
+    return this.reglas.find(r => r.id === this.regla)?.nombre ?? 'Lotería llena';
+  }
+
   getDescripcionReglaActiva(): string {
     return this.reglas.find(r => r.id === this.regla)?.descripcion ?? '';
   }
@@ -86,8 +109,16 @@ export class BienvenidaPage {
     });
   }
 
-  seleccionarLoteria(tipo: TipoLoteria) {
+  confirmarYEntrar() {
+    if (!this.loteriaPendiente) {
+      this.cerrarModal();
+      return;
+    }
+    const tipo = this.loteriaPendiente;
     this.guardarAjustes();
+    this.modalConfigAbierto = false;
+    this.loteriaPendiente = null;
+
     this.router.navigate(['/loteria', tipo], {
       queryParams: {
         modo: this.modo,
@@ -95,5 +126,12 @@ export class BienvenidaPage {
         regla: this.regla
       }
     });
+  }
+
+  @HostListener('window:keydown', ['$event'])
+  onKeyDown(event: KeyboardEvent) {
+    if (this.modalConfigAbierto && event.code === 'Escape') {
+      this.cerrarModal();
+    }
   }
 }

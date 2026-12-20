@@ -5,80 +5,40 @@
 
 .hero {
   max-width: 680px;
-  margin: 8px auto 18px;
+  margin: 4px auto 16px;
   text-align: center;
 
   .badge {
     display: inline-block;
     padding: 4px 12px;
     border-radius: 999px;
-    font-size: 0.78rem;
+    font-size: 0.74rem;
     letter-spacing: 0.04em;
     text-transform: uppercase;
     background: rgba(59, 130, 246, 0.16);
     color: #93c5fd;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
   }
 
   h1 {
-    margin: 0 0 8px;
-    font-size: 1.75rem;
+    margin: 0 0 6px;
+    font-size: clamp(1.45rem, 4vw, 1.85rem);
     font-weight: 700;
   }
 
   p {
     margin: 0;
     color: #a3aec2;
-    font-size: 0.98rem;
-  }
-}
-
-.config-panel {
-  max-width: 780px;
-  margin: 0 auto 20px;
-  background: #1b202b;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 16px;
-  padding: 14px 16px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  justify-content: space-between;
-
-  .config-bloque {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .config-regla {
-    flex: 1 1 100%;
-  }
-
-  .config-titulo {
-    font-size: 0.82rem;
-    color: #a3aec2;
-    font-weight: 600;
-  }
-
-  .opciones-fila {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  .regla-ayuda {
-    color: #94a3b8;
-    font-size: 0.8rem;
+    font-size: 0.92rem;
   }
 }
 
 .opciones-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
-  gap: 18px;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
   max-width: 780px;
-  margin: 0 auto;
+  margin: 0 auto 18px;
 }
 
 .opcion-card {
@@ -95,19 +55,20 @@
   }
 
   .icono-tematico {
-    font-size: 2.2rem;
-    margin-bottom: 6px;
+    font-size: 2.1rem;
+    margin-bottom: 4px;
   }
 
   ion-card-title {
     color: #ffffff;
-    font-size: 1.25rem;
+    font-size: 1.2rem;
     font-weight: 700;
   }
 
   ion-card-subtitle {
     color: #a3aec2;
     margin-top: 4px;
+    font-size: 0.86rem;
   }
 
   &.muertos:hover {
@@ -133,4 +94,98 @@
   --color: #ffffff;
   --border-radius: 10px;
   font-weight: 600;
+}
+
+.resumen-ajustes {
+  max-width: 780px;
+  margin: 0 auto;
+  background: #1b202b;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+
+  .resumen-texto {
+    font-size: 0.82rem;
+    color: #cbd5e1;
+    line-height: 1.3;
+  }
+}
+
+/* --- MODAL DE CONFIGURACIÓN --- */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 9999;
+}
+
+.modal-config {
+  width: 100%;
+  max-width: 500px;
+  max-height: 86vh;
+  overflow-y: auto;
+  background: #1b202b;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 18px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  color: #f3f5f8;
+
+  .modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+
+    .modal-tag {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: #93c5fd;
+      margin-bottom: 2px;
+    }
+
+    h3 {
+      margin: 0;
+      font-size: 1.15rem;
+    }
+  }
+
+  .config-bloque {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .config-titulo {
+    font-size: 0.82rem;
+    color: #a3aec2;
+    font-weight: 600;
+  }
+
+  .opciones-fila {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .regla-ayuda {
+    color: #94a3b8;
+    font-size: 0.78rem;
+    line-height: 1.3;
+  }
+
+  .modal-acciones {
+    margin-top: 4px;
+  }
 }
