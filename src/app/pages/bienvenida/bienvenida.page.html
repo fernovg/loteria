@@ -1,0 +1,41 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-title>Lotería De Los Vegas</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="bienvenida-content ion-padding">
+  <div class="hero">
+    <span class="badge">Elige tu edición</span>
+    <h1>¿Qué lotería jugamos hoy?</h1>
+    <p>Selecciona la baraja de temporada para comenzar a cantar las cartas.</p>
+  </div>
+
+  <div class="opciones-grid">
+    <ion-card class="opcion-card muertos" button (click)="seleccionarLoteria('dia-de-muertos')">
+      <ion-card-header>
+        <div class="icono-tematico">🕯️</div>
+        <ion-card-title>Lotería Día de Muertos</ion-card-title>
+        <ion-card-subtitle>Ofrenda, cempasúchil y tradición</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-button expand="block" class="btn-muertos">
+          Jugar Día de Muertos
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card class="opcion-card navidad" button (click)="seleccionarLoteria('navidena')">
+      <ion-card-header>
+        <div class="icono-tematico">🎄</div>
+        <ion-card-title>Lotería Navideña</ion-card-title>
+        <ion-card-subtitle>Posadas, luces, regalos y festín</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-button expand="block" class="btn-navidad">
+          Jugar Lotería Navideña
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+  </div>
+</ion-content>

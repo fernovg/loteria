@@ -1,0 +1,96 @@
+.bienvenida-content {
+  --background: #12151c;
+  --color: #f3f5f8;
+}
+
+.hero {
+  max-width: 680px;
+  margin: 8px auto 24px;
+  text-align: center;
+
+  .badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    background: rgba(59, 130, 246, 0.16);
+    color: #93c5fd;
+    margin-bottom: 10px;
+  }
+
+  h1 {
+    margin: 0 0 8px;
+    font-size: 1.75rem;
+    font-weight: 700;
+  }
+
+  p {
+    margin: 0;
+    color: #a3aec2;
+    font-size: 0.98rem;
+  }
+}
+
+.opciones-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 18px;
+  max-width: 780px;
+  margin: 0 auto;
+}
+
+.opcion-card {
+  margin: 0;
+  border-radius: 18px;
+  background: #1b202b;
+  color: #f3f5f8;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+  transition: transform 0.18s ease, border-color 0.18s ease;
+
+  &:hover {
+    transform: translateY(-3px);
+  }
+
+  .icono-tematico {
+    font-size: 2.2rem;
+    margin-bottom: 6px;
+  }
+
+  ion-card-title {
+    color: #ffffff;
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+
+  ion-card-subtitle {
+    color: #a3aec2;
+    margin-top: 4px;
+  }
+
+  &.muertos:hover {
+    border-color: rgba(245, 158, 11, 0.55);
+  }
+
+  &.navidad:hover {
+    border-color: rgba(34, 197, 94, 0.55);
+  }
+}
+
+.btn-muertos {
+  --background: #d97706;
+  --background-hover: #b45309;
+  --color: #ffffff;
+  --border-radius: 10px;
+  font-weight: 600;
+}
+
+.btn-navidad {
+  --background: #15803d;
+  --background-hover: #166534;
+  --color: #ffffff;
+  --border-radius: 10px;
+  font-weight: 600;
+}

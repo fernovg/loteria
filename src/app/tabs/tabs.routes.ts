@@ -8,14 +8,21 @@ export const routes: Routes = [
     children: [
       {
         path: '',
-        redirectTo: '',
+        redirectTo: 'bienvenida',
         pathMatch: 'full',
       },
       {
-        path: '',
+        path: 'loteria/:tipo',
         loadComponent: () =>
           import('../pages/loteria/loteria.page').then((m) => m.LoteriaPage),
       },
+      {
+        path: 'bienvenida',
+        loadComponent: () =>
+          import('../pages/bienvenida/bienvenida.page').then(
+            (m) => m.BienvenidaPage
+          ),
+      }
     ],
   },
   {

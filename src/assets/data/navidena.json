@@ -1,0 +1,190 @@
+{
+  "id": "navidena",
+  "titulo": "Lotería Navideña",
+  "audios": {
+    "bienvenida": "assets/audiosN/bienvenida.mp4",
+    "cierre": "assets/audiosN/cierre.mp4"
+  },
+  "cartas": [
+    {
+      "id": 1,
+      "nombre": "La bota",
+      "imagen": "assets/cartasN/bota.jpg",
+      "audio": "assets/audiosN/bota.mp4"
+    },
+    {
+      "id": 2,
+      "nombre": "Santa Claus",
+      "imagen": "assets/cartasN/santa.jpg",
+      "audio": "assets/audiosN/santa.mp4"
+    },
+    {
+      "id": 3,
+      "nombre": "Las campanas",
+      "imagen": "assets/cartasN/campanas.jpg",
+      "audio": "assets/audiosN/campanas.mp4"
+    },
+    {
+      "id": 4,
+      "nombre": "El bastón",
+      "imagen": "assets/cartasN/baston.jpg",
+      "audio": "assets/audiosN/baston.mp4"
+    },
+    {
+      "id": 5,
+      "nombre": "Los regalos",
+      "imagen": "assets/cartasN/regalos.jpg",
+      "audio": "assets/audiosN/regalos.mp4"
+    },
+    {
+      "id": 6,
+      "nombre": "La casita",
+      "imagen": "assets/cartasN/casita.jpg",
+      "audio": "assets/audiosN/casita.mp4"
+    },
+    {
+      "id": 7,
+      "nombre": "El duende",
+      "imagen": "assets/cartasN/duende.jpg",
+      "audio": "assets/audiosN/duende.mp4"
+    },
+    {
+      "id": 8,
+      "nombre": "La guirnalda",
+      "imagen": "assets/cartasN/guirnalda.jpg",
+      "audio": "assets/audiosN/guirnalda.mp4"
+    },
+    {
+      "id": 9,
+      "nombre": "El mono de nieve",
+      "imagen": "assets/cartasN/mononieve.jpg",
+      "audio": "assets/audiosN/mononieve.mp4"
+    },
+    {
+      "id": 10,
+      "nombre": "La galleta de jengibre",
+      "imagen": "assets/cartasN/galleta.jpg",
+      "audio": "assets/audiosN/galleta.mp4"
+    },
+    {
+      "id": 11,
+      "nombre": "Los reyes",
+      "imagen": "assets/cartasN/reyes.jpg",
+      "audio": "assets/audiosN/reyes.mp4"
+    },
+    {
+      "id": 12,
+      "nombre": "El nacimiento",
+      "imagen": "assets/cartasN/nacimiento.jpg",
+      "audio": "assets/audiosN/nacimiento.mp4"
+    },
+    {
+      "id": 13,
+      "nombre": "La esfera",
+      "imagen": "assets/cartasN/esfera.jpg",
+      "audio": "assets/audiosN/esfera.mp4"
+    },
+    {
+      "id": 14,
+      "nombre": "La vela",
+      "imagen": "assets/cartasN/vela.jpg",
+      "audio": "assets/audiosN/vela.mp4"
+    },
+    {
+      "id": 15,
+      "nombre": "La estrella",
+      "imagen": "assets/cartasN/estrella.jpg",
+      "audio": "assets/audiosN/estrellas.mp4"
+    },
+    {
+      "id": 16,
+      "nombre": "El Árbol de navidad",
+      "imagen": "assets/cartasN/arbol.jpg",
+      "audio": "assets/audiosN/arbol.mp4"
+    },
+    {
+      "id": 17,
+      "nombre": "La corona",
+      "imagen": "assets/cartasN/corona.jpg",
+      "audio": "assets/audiosN/corona.mp4"
+    },
+    {
+      "id": 18,
+      "nombre": "El trineo",
+      "imagen": "assets/cartasN/trineo.jpg",
+      "audio": "assets/audiosN/trineo.mp4"
+    },
+    {
+      "id": 19,
+      "nombre": "El reno",
+      "imagen": "assets/cartasN/reno.jpg",
+      "audio": "assets/audiosN/reno.mp4"
+    },
+    {
+      "id": 20,
+      "nombre": "Los copos de nieve",
+      "imagen": "assets/cartasN/copos.jpg",
+      "audio": "assets/audiosN/copos.mp4"
+    },
+    {
+      "id": 21,
+      "nombre": "El sombrero de Santa",
+      "imagen": "assets/cartasN/sombrero.jpg",
+      "audio": "assets/audiosN/sombrero.mp4"
+    },
+    {
+      "id": 22,
+      "nombre": "Los guantes",
+      "imagen": "assets/cartasN/guantes.jpg",
+      "audio": "assets/audiosN/guantes.mp4"
+    },
+    {
+      "id": 23,
+      "nombre": "El moño",
+      "imagen": "assets/cartasN/mono.jpg",
+      "audio": "assets/audiosN/mono.mp4"
+    },
+    {
+      "id": 24,
+      "nombre": "El dia de Navidad",
+      "imagen": "assets/cartasN/navidad.jpg",
+      "audio": "assets/audiosN/navidad.mp4"
+    },
+    {
+      "id": 25,
+      "nombre": "Las luces",
+      "imagen": "assets/cartasN/luces.jpg",
+      "audio": "assets/audiosN/luces.mp4"
+    },
+    {
+      "id": 26,
+      "nombre": "El pavo",
+      "imagen": "assets/cartasN/pavo.jpg",
+      "audio": "assets/audiosN/pavo.mp4"
+    },
+    {
+      "id": 27,
+      "nombre": "El ponche",
+      "imagen": "assets/cartasN/ponche.jpg",
+      "audio": "assets/audiosN/ponche.mp4"
+    },
+    {
+      "id": 28,
+      "nombre": "La piñata",
+      "imagen": "assets/cartasN/pinata.jpg",
+      "audio": "assets/audiosN/pinata.mp4"
+    },
+    {
+      "id": 29,
+      "nombre": "El suéter",
+      "imagen": "assets/cartasN/sueter.jpg",
+      "audio": "assets/audiosN/sueter.mp4"
+    },
+    {
+      "id": 30,
+      "nombre": "La nochebuena",
+      "imagen": "assets/cartasN/nochebuena.jpg",
+      "audio": "assets/audiosN/nochebuena.mp4"
+    }
+  ]
+}
